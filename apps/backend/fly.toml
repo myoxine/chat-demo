@@ -1,0 +1,42 @@
+# Fly.io configuration
+# Run from monorepo root: fly deploy --config apps/backend/fly.toml --dockerfile apps/backend/Dockerfile
+# Or place this file at root and adjust paths.
+
+app = "chat-demo-backend"  # CHANGE THIS to your unique app name
+primary_region = "sin"      # Singapore — adjust if needed
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "3000"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = false   # WebSocket needs always-on
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[services]]
+  protocol = "tcp"
+  internal_port = 3000
+
+  [[services.ports]]
+    handlers = ["http"]
+    port = 80
+
+  [[services.ports]]
+    handlers = ["tls", "http"]
+    port = 443
+
+  [services.concurrency]
+    type = "connections"
+    hard_limit = 200
+    soft_limit = 100
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory_mb = 256
