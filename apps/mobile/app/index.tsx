@@ -1,17 +1,18 @@
 import { useEffect } from 'react';
-import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getToken } from '../lib/auth-store';
+import { colors, spacing, typography } from '../lib/theme';
 
 export default function IndexScreen() {
   useEffect(() => {
-    // TODO Day 1 Block 4: Check JWT token in AsyncStorage
-    // If exists -> redirect to /(app)/users
-    // If not    -> redirect to /(auth)/login
     const checkAuth = async () => {
-      const token = await AsyncStorage.getItem('accessToken');
-      // For now just show splash. Wire up routing in Block 4.
-      console.log('Token check:', token ? 'present' : 'absent');
+      const token = await getToken();
+      if (token) {
+        router.replace('/(app)/users');
+      } else {
+        router.replace('/(auth)/login');
+      }
     };
     checkAuth();
   }, []);
@@ -19,7 +20,7 @@ export default function IndexScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Chat Demo</Text>
-      <ActivityIndicator size="small" color="#666" />
+      <ActivityIndicator size="small" color={colors.textMuted} />
     </View>
   );
 }
@@ -29,12 +30,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#ffffff',
-    gap: 16,
+    backgroundColor: colors.background,
+    gap: spacing.md,
   },
-  title: {
-    fontSize: 24,
-    fontWeight: '600',
-    color: '#111111',
-  },
+  title: { ...typography.title, color: colors.text },
 });

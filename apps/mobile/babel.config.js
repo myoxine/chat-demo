@@ -3,7 +3,9 @@ module.exports = function (api) {
   return {
     presets: [['babel-preset-expo', { jsxImportSource: 'react' }]],
     plugins: [
-      'react-native-reanimated/plugin',
+      // Reanimated 4 moved its Babel plugin into react-native-worklets.
+      // Must stay last in the plugins list.
+      'react-native-worklets/plugin',
     ],
   };
 };

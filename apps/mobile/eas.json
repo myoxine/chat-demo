@@ -15,15 +15,15 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://chat-demo-backend.fly.dev",
-        "EXPO_PUBLIC_SOCKET_URL": "https://chat-demo-backend.fly.dev"
+        "EXPO_PUBLIC_API_URL": "https://chat-demo-hdi.fly.dev",
+        "EXPO_PUBLIC_SOCKET_URL": "https://chat-demo-hdi.fly.dev"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://chat-demo-backend.fly.dev",
-        "EXPO_PUBLIC_SOCKET_URL": "https://chat-demo-backend.fly.dev"
+        "EXPO_PUBLIC_API_URL": "https://chat-demo-hdi.fly.dev",
+        "EXPO_PUBLIC_SOCKET_URL": "https://chat-demo-hdi.fly.dev"
       }
     }
   },

@@ -17,7 +17,9 @@ config.resolver.nodeModulesPaths = [
   path.resolve(workspaceRoot, 'node_modules'),
 ];
 
-// 3. Force Metro to resolve (sub)dependencies only from the `nodeModulesPaths`
-config.resolver.disableHierarchicalLookup = true;
+// NOTE: We intentionally do NOT set `disableHierarchicalLookup = true`.
+// npm only partially hoists Expo's deps (e.g. expo-asset stays nested under
+// node_modules/expo/node_modules), so Metro needs hierarchical fallback to
+// resolve them. Disabling it breaks bundling on this monorepo layout.
 
 module.exports = config;

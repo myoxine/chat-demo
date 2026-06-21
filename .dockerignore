@@ -1,0 +1,16 @@
+# Keep the build context small and force a clean install inside the image.
+**/node_modules
+**/dist
+**/.turbo
+**/.expo
+**/*.log
+.git
+.gitignore
+
+# Mobile app is not part of the backend image.
+apps/mobile
+
+# Never bake local secrets into the image.
+**/.env
+**/.env.*
+!**/.env.example

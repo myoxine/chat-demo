@@ -38,8 +38,8 @@
       "eas": {
         "projectId": "REPLACE_WITH_YOUR_EAS_PROJECT_ID"
       },
-      "apiUrl": "http://localhost:3000",
-      "socketUrl": "http://localhost:3000"
+      "apiUrl": "http://localhost:5000",
+      "socketUrl": "http://localhost:5000"
     }
   }
 }

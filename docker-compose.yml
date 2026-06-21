@@ -1,0 +1,51 @@
+# Local stack: PostgreSQL + NestJS backend (REST + Socket.io on :5000).
+#
+#   docker compose up --build          # start db + backend
+#   docker compose logs -f backend     # follow backend logs
+#   docker compose down                # stop (keeps data)
+#   docker compose down -v             # stop + wipe the database volume
+#
+# Backend is reachable at http://localhost:5000
+# The mobile app's app.json already points at http://localhost:5000
+# (on a physical device, swap localhost for your machine's LAN IP).
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: chat_demo
+    ports:
+      # Host 5433 -> container 5432 (avoids clashing with a local Postgres).
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d chat_demo"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql://postgres:postgres@db:5432/chat_demo?schema=public"
+      # Override in a .env file next to this compose file for anything real.
+      JWT_SECRET: "${JWT_SECRET:-dev-only-secret-change-me-min-32-characters}"
+      JWT_EXPIRES_IN: "7d"
+      PORT: "5000"
+      NODE_ENV: "production"
+      CORS_ORIGIN: "*"
+    ports:
+      - "5000:5000"
+
+volumes:
+  pgdata:

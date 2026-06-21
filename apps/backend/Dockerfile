@@ -1,55 +1,62 @@
-# Multi-stage build for NestJS backend
-# Build from MONOREPO ROOT: `docker build -f apps/backend/Dockerfile .`
-# Or use `fly deploy` from apps/backend/ with this Dockerfile in context-root mode.
+# Multi-stage build for NestJS backend.
+# Build from MONOREPO ROOT:  docker build -f apps/backend/Dockerfile .
+# (docker-compose.yml at the repo root already sets the correct context.)
 
 # ---------- Stage 1: Builder ----------
 FROM node:20-alpine AS builder
 
+# Prisma engines on Alpine need openssl + libc6-compat.
+RUN apk add --no-cache openssl libc6-compat
+
 WORKDIR /app
 
-# Copy root manifests for workspace install
+# Root manifests for a workspace-aware install.
 COPY package.json package-lock.json* turbo.json tsconfig.base.json ./
 
-# Copy workspace package.json files (for dependency caching)
+# Workspace package.json files first (better dependency layer caching).
 COPY apps/backend/package.json ./apps/backend/
 COPY packages/shared-types/package.json ./packages/shared-types/
 
-# Install ALL dependencies (workspace-aware)
+# Install ALL dependencies (incl. dev — needed to build + run migrations).
 RUN npm ci
 
-# Copy shared package source + backend source
+# Copy sources.
 COPY packages/shared-types ./packages/shared-types
 COPY apps/backend ./apps/backend
 
-# Generate Prisma client
+# Build shared-types first — backend resolves it from its dist output.
+RUN npm run build -w @chat-demo/shared-types
+
+# Generate Prisma client + build NestJS.
 WORKDIR /app/apps/backend
 RUN npx prisma generate
-
-# Build NestJS
 RUN npm run build
 
 # ---------- Stage 2: Runtime ----------
 FROM node:20-alpine AS runtime
 
-WORKDIR /app
+RUN apk add --no-cache openssl libc6-compat
 
-# Copy package files for production install
+WORKDIR /app
+ENV NODE_ENV=production
+
 COPY package.json package-lock.json* ./
 COPY apps/backend/package.json ./apps/backend/
 COPY packages/shared-types/package.json ./packages/shared-types/
 
-# Production install only
-RUN npm ci --omit=dev
+# Bring the full dependency tree from the builder: this includes the Prisma
+# CLI (for `migrate deploy`), the generated client, and the workspace symlink
+# to @chat-demo/shared-types.
+COPY --from=builder /app/node_modules ./node_modules
 
-# Copy built artifacts
+# Built artifacts.
 COPY --from=builder /app/apps/backend/dist ./apps/backend/dist
 COPY --from=builder /app/apps/backend/prisma ./apps/backend/prisma
-COPY --from=builder /app/apps/backend/node_modules/.prisma ./apps/backend/node_modules/.prisma
-COPY --from=builder /app/packages/shared-types/src ./packages/shared-types/src
+COPY --from=builder /app/packages/shared-types/dist ./packages/shared-types/dist
 
 WORKDIR /app/apps/backend
 
-EXPOSE 3000
+EXPOSE 5000
 
-# Run migrations before start
+# Apply migrations, then start. (Compose waits for Postgres to be healthy.)
 CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main"]

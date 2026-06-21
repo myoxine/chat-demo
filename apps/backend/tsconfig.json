@@ -11,11 +11,10 @@
     "noImplicitAny": false,
     "strictNullChecks": true,
     "strictBindCallApply": false,
-    "incremental": true,
     "removeComments": true,
     "paths": {
-      "@chat-demo/shared-types": ["../../packages/shared-types/src"],
-      "@chat-demo/shared-types/*": ["../../packages/shared-types/src/*"]
+      "@chat-demo/shared-types": ["../../packages/shared-types/dist"],
+      "@chat-demo/shared-types/*": ["../../packages/shared-types/dist/*"]
     }
   },
   "include": ["src/**/*"],
