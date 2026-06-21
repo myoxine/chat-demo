@@ -1,0 +1,25 @@
+# Render.com Blueprint — free Docker web service for the chat backend.
+# Deploy: Render Dashboard -> New -> Blueprint -> connect this repo.
+# Then set the two `sync: false` secrets (DATABASE_URL, JWT_SECRET) in the UI.
+#
+# Note: the free plan sleeps after ~15 min idle (cold start on next request).
+services:
+  - type: web
+    name: chat-demo-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./apps/backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      # App reads process.env.PORT; Render injects PORT automatically — do NOT hardcode it.
+      - key: NODE_ENV
+        value: production
+      - key: CORS_ORIGIN
+        value: "*"
+      # Set these in the Render dashboard (not committed):
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
